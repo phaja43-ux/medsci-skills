@@ -557,12 +557,19 @@ Build the final submission-ready documents from the assembled components:
    pandoc manuscript/manuscript.md -o manuscript/manuscript_final.pdf --pdf-engine=xelatex -V geometry:margin=1in -V fontsize=11pt -V mainfont="Times New Roman"
    ```
    Ensure all figure image references use relative paths so figures render in both formats.
-5. **Fallback** (if pandoc is unavailable): Generate the DOCX using python-docx:
-   - Parse `manuscript/manuscript.md` sections (`##` → Heading 2, `###` → Heading 3, `**bold**` → bold runs)
-   - Insert figures as inline images at their markdown reference locations
-   - Insert tables as formatted Word tables from CSV sources
-   - Apply Times New Roman 12pt, double spacing, 1-inch margins, page numbers
-   - Save as `manuscript/manuscript_final.docx`
+5. **Fallback** (if pandoc is unavailable): Use the build script at
+   `${CLAUDE_SKILL_DIR}/references/build_template.py` (load-on-demand; copy to project root or run in-place):
+   ```bash
+   pip install python-docx Pillow
+   python ${CLAUDE_SKILL_DIR}/references/build_template.py \
+     --manuscript manuscript/manuscript.md \
+     --figures-dir analysis/figures \
+     --tables-dir analysis/tables \
+     --output manuscript/manuscript_final.docx
+   ```
+   The script handles `##`/`###` headings, `**bold**`/`_italic_` inline runs, figure embedding
+   from `_figure_manifest.md`, CSV table insertion, Times New Roman 12pt, double spacing,
+   1-inch margins, and page numbers.
 6. **Verify output**: Confirm `manuscript/manuscript_final.docx` exists and is non-empty. Report file size.
 
 #### Step 7.7: Final Gate

@@ -2,6 +2,28 @@
 
 ## [Unreleased]
 
+### Added — `/write-paper` Step 7.6 python-docx build script (`build_template.py`)
+
+The Step 7.6 DOCX fallback previously described the python-docx conversion inline with no
+runnable artifact. `skills/write-paper/references/build_template.py` is now the canonical
+fallback script, invoked when pandoc is unavailable.
+
+- **Inputs**: `manuscript/manuscript.md`, `analysis/figures/_figure_manifest.md` (figure path
+  resolution), `analysis/tables/*.csv` (table data).
+- **Outputs**: `manuscript/manuscript_final.docx` with Times New Roman 12pt body, double
+  spacing, 1-inch margins, and page footers.
+- **Markdown parsing**: `#`/`##`/`###` headings map to Word Heading 1/2/3;
+  `**bold**`/`***bold-italic***`/`_italic_` render as inline runs; bullet and numbered
+  lists use built-in Word list styles.
+- **Figure embedding**: resolves paths via `_figure_manifest.md` then falls back to
+  `analysis/figures/<filename>`; inserts as inline image at reference location with
+  caption preserved.
+- **Table insertion**: `<!--table: stem-->` directives and markdown pipe tables both
+  produce formatted Word tables with bold headers.
+- **SKILL.md update**: Step 7.6 Fallback now references
+  `${CLAUDE_SKILL_DIR}/references/build_template.py` with a runnable `pip install` +
+  `python` invocation instead of describing the logic inline.
+
 ### Added — `/make-figures` flow diagram pipeline (R + DiagrammeR + rsvg)
 
 New standardized flow-diagram generation for STROBE / CONSORT / PRISMA / STARD in a single R script, replacing the former D2 + matplotlib mix that caused repeated overlap, font, and DOCX-embed issues (root cause of the CK-5 Figure 1 rework, 2026-04-20).
